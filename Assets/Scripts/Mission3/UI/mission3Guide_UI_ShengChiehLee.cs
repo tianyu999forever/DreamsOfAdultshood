@@ -52,7 +52,7 @@ public class mission3Guide_UI_ShengChiehLee : MonoBehaviour
         if(objectiveCard!=null&&objectiveCard.activeSelf!=exploring)objectiveCard.SetActive(exploring);
         if(progress==lastProgress&&exploring==lastExploring)return;
         lastProgress=progress;lastExploring=exploring;
-        if(objective!=null)objective.text=ObjectiveText;
+        if(objective!=null)objective.text=mission3VisualTheme_UI_ShengChiehLee.FormatObjective(ObjectiveText);
         if(controls!=null)controls.text=exploring?
             (!MapViewed?"WASD  MOVE     M  FLOOR PLAN     E  INTERACT     ESC  PAUSE":"E  INTERACT     M  MAP     TAB  JOURNAL     Q  WATCH     ESC  PAUSE"):
             "WASD  MOVE     SHIFT  RUN     E  INTERACT     M  MAP     TAB  JOURNAL     Q  WATCH     ESC  PAUSE";

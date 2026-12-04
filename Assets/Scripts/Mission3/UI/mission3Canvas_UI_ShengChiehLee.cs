@@ -66,10 +66,10 @@ public class mission3Canvas_UI_ShengChiehLee : MonoBehaviour
         if(inventoryChanged||notesChanged)status.text="FLOOR 03  /  "+manager.CollectedCount+" OF 6 BELONGINGS  /  "+manager.notesRead.Count(x=>x)+" OF 3 NOTES";
         if(inventoryChanged)
         {
-            bag.text="BAG   "+(manager.CollectedCount==0?"Find the six lost belongings":string.Join("   /   ",Enumerable.Range(0,6).Where(i=>manager.collected[i]).Select(i=>mission3Rules_Manager_ShengChiehLee.Items[i])));
+            bag.text=mission3VisualTheme_UI_ShengChiehLee.FormatInventory("BAG   "+(manager.CollectedCount==0?"Find the six lost belongings":string.Join("   /   ",Enumerable.Range(0,6).Where(i=>manager.collected[i]).Select(i=>mission3Rules_Manager_ShengChiehLee.Items[i]))));
             summary.text="RETURN AT CHECKOUT / LOST & FOUND  /  "+manager.CollectedCount+" OF 6\nChoose owners here. Confirm the return, then enter the lift to settle your score.";
         }
-        prompt.text=page==0?manager.FocusPrompt:"";
+        prompt.text=page==0?mission3VisualTheme_UI_ShengChiehLee.FormatPrompt(manager.FocusPrompt):"";
         notice.text=manager.Notice;
         int second=Mathf.FloorToInt(manager.ElapsedSeconds);
         if(second!=lastSecond){clock.text=System.TimeSpan.FromSeconds(second).ToString(@"mm\:ss");lastSecond=second;}
@@ -84,7 +84,7 @@ public class mission3Canvas_UI_ShengChiehLee : MonoBehaviour
             {
                 var button=ownerButtons[i*3+g];
                 button.interactable=manager.collected[i]&&!manager.ReturnsSubmitted&&!manager.IsCompleted;
-                button.GetComponent<Image>().color=manager.assignment[i]==g?Cyan:new Color(.16f,.20f,.22f);
+                button.GetComponent<Image>().color=manager.assignment[i]==g?mission3VisualTheme_UI_ShengChiehLee.SelectedOwnerColor:mission3VisualTheme_UI_ShengChiehLee.SecondaryButtonColor;
             }
         }
         if(checkoutChanged)reviewButton.interactable=!manager.ReturnsSubmitted&&atDesk&&manager.CollectedCount>=3 && Enumerable.Range(0,6).All(i=>!manager.collected[i]||manager.assignment[i]>=0);
