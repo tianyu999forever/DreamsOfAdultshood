@@ -7,7 +7,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// The shared addition is a return button only. Pause/retry belong to Jizhi's mission.
+// Navigation, pause and retry belong only to Jizhi's mission (MISSION 5 in main's menu).
 [DefaultExecutionOrder(-10000)]
 public sealed class GamePauseMenu : MonoBehaviour
 {
@@ -23,7 +23,6 @@ public sealed class GamePauseMenu : MonoBehaviour
     Button resumeButton;
     Transform canvasRoot;
     bool OwnMission => SceneManager.GetActiveScene().name == "Mission6_Jizhijin";
-    bool SelectionOpen => SceneManager.GetActiveScene().buildIndex == 0 && Time.timeScale == 0;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetState() { instance = null; IsPaused = false; }
@@ -39,25 +38,27 @@ public sealed class GamePauseMenu : MonoBehaviour
         instance = this;
         DontDestroyOnLoad(gameObject);
         CreateMenu();
+        canvasRoot.gameObject.SetActive(OwnMission);
         SceneManager.sceneLoaded += SceneLoaded;
     }
 
     void Update()
     {
+        if (!OwnMission) return;
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
-        if (keyboard.backspaceKey.wasPressedThisFrame && !SelectionOpen && !EditingText())
+        if (keyboard.backspaceKey.wasPressedThisFrame && !EditingText())
         {
             ReturnToMenu();
             return;
         }
-        if (!OwnMission || !keyboard.escapeKey.wasPressedThisFrame) return;
+        if (!keyboard.escapeKey.wasPressedThisFrame) return;
         if (IsPaused) Resume(); else Pause();
     }
 
     void LateUpdate()
     {
-        ReturnButton.gameObject.SetActive(!SelectionOpen && !IsPaused);
+        ReturnButton.gameObject.SetActive(OwnMission && !IsPaused);
     }
 
     static bool EditingText()
@@ -112,6 +113,7 @@ public sealed class GamePauseMenu : MonoBehaviour
 
     public void ReturnToMenu()
     {
+        if (!OwnMission) return;
         Resume();
         AudioListener.pause = false;
         var campaign = FindFirstObjectByType<Mission6_Campaign_Jizhijin>();
@@ -126,7 +128,8 @@ public sealed class GamePauseMenu : MonoBehaviour
     void SceneLoaded(Scene scene, LoadSceneMode mode)
     {
         Resume();
-        if (FindFirstObjectByType<EventSystem>() == null)
+        canvasRoot.gameObject.SetActive(OwnMission);
+        if (OwnMission && FindFirstObjectByType<EventSystem>() == null)
             new GameObject("NavigationEventSystem_Jizhijin", typeof(EventSystem), typeof(InputSystemUIInputModule));
     }
 

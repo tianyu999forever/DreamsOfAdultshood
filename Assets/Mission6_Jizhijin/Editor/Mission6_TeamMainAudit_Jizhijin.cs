@@ -161,12 +161,21 @@ public static class Mission6_TeamMainAudit_Jizhijin
                         UnityEngine.Object.FindFirstObjectByType<LevelSelectMenu>().SelectLevel(0);
                     Advance(3); break;
                 case 3:
-                    Check(Menu.ReturnButton.gameObject.activeInHierarchy && Menu.ReturnButton.interactable, "return button available in " + SceneManager.GetActiveScene().name);
-                    Check(UnityEngine.EventSystems.EventSystem.current != null, "return button has an event system");
-                    if (sceneIndex == 4) { Advance(20); break; }
+                    if (sceneIndex == 4)
+                    {
+                        Check(Menu.ReturnButton.gameObject.activeInHierarchy && Menu.ReturnButton.interactable, "return button available only in the fifth mission");
+                        Check(UnityEngine.EventSystems.EventSystem.current != null, "fifth mission return button has an event system");
+                        Advance(20); break;
+                    }
+                    Check(!Menu.ReturnButton.gameObject.activeInHierarchy && !Menu.Panel.activeInHierarchy, "no added navigation UI in " + SceneManager.GetActiveScene().name);
                     Menu.Pause();
                     Check(!GamePauseMenu.IsPaused, "Jizhi pause does not replace other missions' controls");
-                    Menu.ReturnButton.onClick.Invoke(); Advance(4, .8); break;
+                    Menu.ReturnButton.onClick.Invoke();
+                    SendKeys(Key.Backspace); Advance(30, .3); break;
+                case 30:
+                    SendKeys();
+                    Check(SceneManager.GetActiveScene().path == Scenes[sceneIndex], "return callback and Backspace leave the other mission unchanged");
+                    Time.timeScale = 1; SceneManager.LoadScene(Scenes[0]); Advance(4, .8); break;
                 case 4:
                     Check(SceneManager.GetActiveScene().path == Scenes[0] && SelectionVisible() && !GamePauseMenu.IsPaused, "return restores the original mission-selection menu");
                     if (++sceneIndex < Scenes.Length) Advance(1); else Finish();
@@ -195,14 +204,19 @@ public static class Mission6_TeamMainAudit_Jizhijin
                     Check(Mathf.Approximately(Campaign.Elapsed, elapsed), "pause also freezes answer-time scoring");
                     Menu.Resume();
                     Check(Campaign.PuzzleOpen && Time.timeScale == 0 && !Campaign.moving.enabled, "resume preserves the answer panel's own pause state");
+                    Menu.ReturnButton.onClick.Invoke(); Advance(27, .8); break;
+                case 27:
+                    Check(SceneManager.GetActiveScene().path == Scenes[0] && SelectionVisible(), "fifth mission return callback restores selection");
+                    Time.timeScale = 1; SceneManager.LoadScene(Scenes[4]); Advance(28, 1); break;
+                case 28:
                     Campaign.NextMission(); Advance(25, 1); break;
                 case 25:
                     Check(SceneManager.GetActiveScene().path == Scenes[5], "NEXT MISSION follows main's order to Mission1");
                     SendKeys(Key.Backspace); Advance(26, .8); break;
                 case 26:
                     SendKeys();
-                    Check(SceneManager.GetActiveScene().path == Scenes[0] && SelectionVisible(), "Backspace returns an unfinished mission to selection");
-                    Advance(4); break;
+                    Check(SceneManager.GetActiveScene().path == Scenes[5] && !Menu.ReturnButton.gameObject.activeInHierarchy, "navigation is removed after leaving the fifth mission; Backspace is ignored");
+                    Time.timeScale = 1; SceneManager.LoadScene(Scenes[0]); Advance(4, .8); break;
             }
         }
         catch (Exception exception)

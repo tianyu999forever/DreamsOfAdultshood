@@ -2,28 +2,28 @@ PASS: main starts with its existing Mission2 selection menu
 PASS: the seven serialized menu destinations retain main's order
 PASS: additive mission navigation is installed
 PASS: loaded original scene 0
-PASS: return button available in Mission2_TianyuTang
-PASS: return button has an event system
+PASS: no added navigation UI in Mission2_TianyuTang
 PASS: Jizhi pause does not replace other missions' controls
+PASS: return callback and Backspace leave the other mission unchanged
 PASS: return restores the original mission-selection menu
 PASS: loaded original scene 1
-PASS: return button available in Mission3
-PASS: return button has an event system
+PASS: no added navigation UI in Mission3
 PASS: Jizhi pause does not replace other missions' controls
+PASS: return callback and Backspace leave the other mission unchanged
 PASS: return restores the original mission-selection menu
 PASS: loaded original scene 2
-PASS: return button available in ZhuohengWu Mission5
-PASS: return button has an event system
+PASS: no added navigation UI in ZhuohengWu Mission5
 PASS: Jizhi pause does not replace other missions' controls
+PASS: return callback and Backspace leave the other mission unchanged
 PASS: return restores the original mission-selection menu
 PASS: loaded original scene 3
-PASS: return button available in Mission4
-PASS: return button has an event system
+PASS: no added navigation UI in Mission4
 PASS: Jizhi pause does not replace other missions' controls
+PASS: return callback and Backspace leave the other mission unchanged
 PASS: return restores the original mission-selection menu
 PASS: loaded original scene 4
-PASS: return button available in Mission6_Jizhijin
-PASS: return button has an event system
+PASS: return button available only in the fifth mission
+PASS: fifth mission return button has an event system
 PASS: first PLAN hints and compact HUD migrated
 PASS: B+C map and both baked enemy agents migrated
 PASS: direct second-level access and its PLAN hints work
@@ -34,17 +34,18 @@ PASS: restart button resets the current sublevel
 PASS: scene reload keeps only one navigation menu
 PASS: pause also freezes answer-time scoring
 PASS: resume preserves the answer panel's own pause state
+PASS: fifth mission return callback restores selection
 PASS: NEXT MISSION follows main's order to Mission1
-PASS: Backspace returns an unfinished mission to selection
+PASS: navigation is removed after leaving the fifth mission; Backspace is ignored
 PASS: return restores the original mission-selection menu
 PASS: loaded original scene 5
-PASS: return button available in Mission1
-PASS: return button has an event system
+PASS: no added navigation UI in Mission1
 PASS: Jizhi pause does not replace other missions' controls
+PASS: return callback and Backspace leave the other mission unchanged
 PASS: return restores the original mission-selection menu
 PASS: loaded original scene 6
-PASS: return button available in Tutorial
-PASS: return button has an event system
+PASS: no added navigation UI in Tutorial
 PASS: Jizhi pause does not replace other missions' controls
+PASS: return callback and Backspace leave the other mission unchanged
 PASS: return restores the original mission-selection menu
 PASS: no runtime errors across main integration checks

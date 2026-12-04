@@ -2,14 +2,14 @@
   "mainBaseline": "f7ded7849dc237480949655f30c93ce103bc2fc8",
   "targetBranch": "Misson6-Jizhijin",
   "sceneOrderPreserved": true,
-  "sourceScope": "Assets/Mission6_Jizhijin only; global return entry is installed from this folder",
-  "editorIntegrationChecksPassed": 50,
+  "sourceScope": "Assets/Mission6_Jizhijin only; navigation, pause and retry are available only in the fifth mission",
+  "editorIntegrationChecksPassed": 51,
   "webBuildErrors": 0,
   "buildFiles": {
-    "Build/TeamWeb.data.unityweb": "37c5f8fac96bd5a8d7a85167692471d2ad1f621f431d77bae5bd456e2fae0c1f",
-    "Build/TeamWeb.framework.js.unityweb": "ce7ca36d59b69ddb511d3f0367fb4032d804fa09141813524927295b0b82a1c8",
-    "Build/TeamWeb.loader.js": "b0990ed12ee094562e7cf7c979cc40c27b0bd674e2f77620eaf5933283ec174d",
-    "Build/TeamWeb.wasm.unityweb": "405d352eab12afb23ed8449390cdebd51c0a1c2203c94611efac738b92ccab88",
+    "Build/TeamWeb.data.unityweb": "771dac79aee27984476b0768bb3de252821b71180480e83bf6c9675bb409a39f",
+    "Build/TeamWeb.framework.js.unityweb": "7105d8bba1712000e234facfe27a3c0d9feed5f8000ea9c681eb69360492649c",
+    "Build/TeamWeb.loader.js": "21a4f62cfd0e9183147c206bdc015d14ce8b2e8a73784b25eeb6d28aff98a12f",
+    "Build/TeamWeb.wasm.unityweb": "961717a0ff65756dd062333d94f0d2e831ede9537ca065f1baaa734fa204755f",
     "index.html": "1713319215ce5bd65ee44cd0b30b8b2ac5e65fe844927d737c7f40d1c7cc762f",
     "TemplateData/favicon.ico": "9c13beb90ee8f70580d52a21d5233970d1c89e71e4a34a462c22610941c3c77f",
     "TemplateData/fullscreen-button.png": "21221581673a54b8139d408d4a3f8d2b879e86827d4b6fc53b995ff7a99ee3e9",
@@ -26,16 +26,12 @@
   },
   "webSmokeTest": {
     "browser": "Edge WebGL",
-    "loaded": true,
-    "verifiedScreens": [
-      "original main menu",
-      "level 1 PLAN",
-      "B+C level 2 PLAN",
-      "Z photo",
-      "pause with three buttons",
-      "return to original selection"
-    ],
     "runtimeErrors": 0,
-    "pointerLock": "Native pointer lock stubbed for headless visual smoke; Editor player controls verified separately"
+    "verified": [
+      "Other mission has no added return UI and ignores Backspace",
+      "Fifth mission retains return UI, pause and Backspace return",
+      "Second level still accessible"
+    ],
+    "pointerLock": "Native pointer lock stubbed for headless visual smoke; player controls checked in Editor"
   }
 }
