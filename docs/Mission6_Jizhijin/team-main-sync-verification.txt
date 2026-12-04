@@ -1,0 +1,50 @@
+PASS: main starts with its existing Mission2 selection menu
+PASS: the seven serialized menu destinations retain main's order
+PASS: additive mission navigation is installed
+PASS: loaded original scene 0
+PASS: return button available in Mission2_TianyuTang
+PASS: return button has an event system
+PASS: Jizhi pause does not replace other missions' controls
+PASS: return restores the original mission-selection menu
+PASS: loaded original scene 1
+PASS: return button available in Mission3
+PASS: return button has an event system
+PASS: Jizhi pause does not replace other missions' controls
+PASS: return restores the original mission-selection menu
+PASS: loaded original scene 2
+PASS: return button available in ZhuohengWu Mission5
+PASS: return button has an event system
+PASS: Jizhi pause does not replace other missions' controls
+PASS: return restores the original mission-selection menu
+PASS: loaded original scene 3
+PASS: return button available in Mission4
+PASS: return button has an event system
+PASS: Jizhi pause does not replace other missions' controls
+PASS: return restores the original mission-selection menu
+PASS: loaded original scene 4
+PASS: return button available in Mission6_Jizhijin
+PASS: return button has an event system
+PASS: first PLAN hints and compact HUD migrated
+PASS: B+C map and both baked enemy agents migrated
+PASS: direct second-level access and its PLAN hints work
+PASS: Z opens the once-per-level photo
+PASS: own pause freezes the shared player controls without editing their scripts
+PASS: pause preserves score, night cycle, position and map photo
+PASS: restart button resets the current sublevel
+PASS: scene reload keeps only one navigation menu
+PASS: pause also freezes answer-time scoring
+PASS: resume preserves the answer panel's own pause state
+PASS: NEXT MISSION follows main's order to Mission1
+PASS: Backspace returns an unfinished mission to selection
+PASS: return restores the original mission-selection menu
+PASS: loaded original scene 5
+PASS: return button available in Mission1
+PASS: return button has an event system
+PASS: Jizhi pause does not replace other missions' controls
+PASS: return restores the original mission-selection menu
+PASS: loaded original scene 6
+PASS: return button available in Tutorial
+PASS: return button has an event system
+PASS: Jizhi pause does not replace other missions' controls
+PASS: return restores the original mission-selection menu
+PASS: no runtime errors across main integration checks

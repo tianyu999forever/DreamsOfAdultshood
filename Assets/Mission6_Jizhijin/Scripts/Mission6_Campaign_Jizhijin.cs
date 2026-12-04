@@ -36,11 +36,14 @@ public class Mission6_Campaign_Jizhijin : MonoBehaviour
     Vector3 gateClosed;
     bool watchVisible;
     bool entryCursor;
+    GameObject hudBackground;
     static int restartAt;
     static Mission6_Score_Jizhijin checkpointScore;
     void Awake() { if (navigation != null) navigationInstance = NavMesh.AddNavMeshData(navigation); }
     void Start()
     {
+        ConfigureHud();
+        ConfigureFailurePanel();
         Time.timeScale = 1; RenderSettings.fog = false;
         watch.enabled = false; gateClosed = firstGate.localPosition;
         int initial = restartAt; restartAt = 0;
@@ -89,6 +92,7 @@ public class Mission6_Campaign_Jizhijin : MonoBehaviour
     }
     void Update()
     {
+        if (GamePauseMenu.IsPaused) return;
         if (CurrentLevel == levels[0] && (Phase == Mission6_Phase_Jizhijin.Planning || Phase == Mission6_Phase_Jizhijin.Exploring) && !PuzzleOpen && Keyboard.current != null)
         {
             if (Keyboard.current.digit2Key.wasPressedThisFrame) { GoToSecondLevel(); return; }
@@ -106,13 +110,17 @@ public class Mission6_Campaign_Jizhijin : MonoBehaviour
         if (Phase == Mission6_Phase_Jizhijin.Planning)
         {
             PlanLeft = Mathf.Max(0, PlanLeft - Time.deltaTime);
-            if (PlanLeft <= 0) Fail("PLAN time expired. Leave the starting room before 30 seconds.");
+            if (PlanLeft <= 0) Fail("<b>PLANNING TIME RAN OUT</b>\n\nYou did not leave the start area within 30 seconds.\nLeave the starting room before PLAN ends.");
         }
         // Answer selection counts toward the clear time, even while hazards are paused.
         if (Phase == Mission6_Phase_Jizhijin.Exploring)
         {
             Elapsed += Time.unscaledDeltaTime;
-            if (Elapsed >= CurrentLevel.Data.timeLimit) Fail("Time expired. Try a shorter route and complete enough words.");
+            if (Elapsed >= CurrentLevel.Data.timeLimit)
+            {
+                var data = CurrentLevel.Data;
+                Fail("<b>LEVEL TIME LIMIT REACHED</b>\n\nYou used all " + data.timeLimit.ToString("0") + " seconds in Level " + data.number + ".\nTake a shorter route and complete at least " + data.minimumWords + " / " + data.words.Length + " words.");
+            }
         }
         RefreshHud();
     }
@@ -120,12 +128,85 @@ public class Mission6_Campaign_Jizhijin : MonoBehaviour
     {
         if (CurrentLevel == null) return;
         var d = CurrentLevel.Data;
-        timer.text = "LEVEL " + d.number + "   " + Mathf.Max(0, d.timeLimit - Elapsed).ToString("0") + "s";
+        timer.gameObject.SetActive(false);
         foreach (var p in puzzles) if (p.gameObject.activeSelf && p.timeText != null) p.timeText.text = "TIME LEFT " + Mathf.Max(0, d.timeLimit - Elapsed).ToString("0") + "s   |   ELAPSED " + Elapsed.ToString("0.0") + "s   |   " + (d.number == 2 ? night.Status + " (PAUSED)" : "SCROLL LETTER LIST FOR MORE TILES");
         if (watch.timerText != null) watch.timerText.text = Mathf.FloorToInt(Mathf.Max(0, d.timeLimit - Elapsed) / 60).ToString("00") + ":" + Mathf.CeilToInt(Mathf.Max(0, d.timeLimit - Elapsed) % 60).ToString("00");
-        objective.text = Phase == Mission6_Phase_Jizhijin.Planning ? "LEVEL " + d.number + "   PLAN " + Mathf.CeilToInt(PlanLeft) + "s   /   MOVE AND LEAVE EARLY" :
-            Phase == Mission6_Phase_Jizhijin.Transition ? "GATE OPEN   /   WALK THROUGH TO LEVEL 2" :
-            "LEVEL " + d.number + (d.number == 1 ? "   OPTIONAL PUZZLE / ENTER LEVEL 2 ANYTIME   " : "   COMPLETE AT LEAST ") + d.minimumWords + " / " + d.words.Length + " WORDS" + (d.number == 2 ? "   /   AVOID THE SENTINELS" : "");
+        bool planning = Phase == Mission6_Phase_Jizhijin.Planning;
+        UpdatePlanningHud(planning, d.number);
+        objective.gameObject.SetActive(planning || (d.number == 2 && Phase == Mission6_Phase_Jizhijin.Exploring && !PuzzleOpen));
+        if (hudBackground != null) hudBackground.SetActive(planning || (Phase == Mission6_Phase_Jizhijin.Exploring && !PuzzleOpen));
+    }
+    public void ConfigureHud()
+    {
+        // Keep the maze view clear; the hidden stage clock still drives scoring.
+        timer.text = "";
+        timer.gameObject.SetActive(false);
+        ConfigureHudLabel(night.countdown, 16, 30, 20);
+        ConfigureHudLabel(photo.statusText, 50, 50, 18);
+        ConfigureHudLabel(objective, 108, 26, 17);
+        var parent = objective.transform.parent;
+        var existing = parent.Find("CompactHudBackground_Jizhijin");
+        hudBackground = existing != null ? existing.gameObject : new GameObject("CompactHudBackground_Jizhijin", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        var backgroundRect = hudBackground.GetComponent<RectTransform>();
+        backgroundRect.SetParent(parent, false);
+        backgroundRect.SetAsFirstSibling();
+        backgroundRect.anchorMin = backgroundRect.anchorMax = backgroundRect.pivot = Vector2.one;
+        backgroundRect.anchoredPosition = new Vector2(-10, -8);
+        backgroundRect.sizeDelta = new Vector2(380, 132);
+        var background = hudBackground.GetComponent<UnityEngine.UI.Image>();
+        background.color = new Color(.015f, .035f, .045f, .55f);
+        background.raycastTarget = false;
+        hudBackground.SetActive(false);
+        UpdatePlanningHud(true, 1);
+        photo.Refresh();
+    }
+    public static string PlanningHint(int levelNumber)
+    {
+        const string basics = "COLLECT LETTERS\nCOMPLETE THE CROSSWORD\nZ: VIEW MAP DURING EXPLORATION";
+        return levelNumber == 2 ? basics + "\nAVOID SENTINELS\nNIGHT AFTER 30s OF EXPLORING\nDARKNESS REDUCES VISIBILITY" : basics;
+    }
+    void UpdatePlanningHud(bool planning, int levelNumber)
+    {
+        float height = planning ? (levelNumber == 2 ? 144 : 84) : 26;
+        if (objective.rectTransform.sizeDelta.y != height)
+            ConfigureHudLabel(objective, planning ? 16 : 108, height, planning ? 18 : 17);
+        if (planning && objective.rectTransform.sizeDelta.x != 390)
+            objective.rectTransform.sizeDelta = new Vector2(390, height);
+        objective.text = planning ? PlanningHint(levelNumber) : "AVOID SENTINELS / USE COVER";
+        if (hudBackground != null)
+        {
+            var rect = hudBackground.GetComponent<RectTransform>();
+            var size = planning ? new Vector2(420, levelNumber == 2 ? 168 : 108) : new Vector2(380, 132);
+            if (rect.sizeDelta != size) rect.sizeDelta = size;
+        }
+    }
+    static void ConfigureHudLabel(TMP_Text label, float top, float height, float fontSize)
+    {
+        var rect = label.rectTransform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+        rect.anchoredPosition = new Vector2(-20, -top);
+        rect.sizeDelta = new Vector2(350, height);
+        label.fontSize = fontSize;
+        label.alignment = TextAlignmentOptions.TopRight;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.margin = Vector4.zero;
+        label.raycastTarget = false;
+    }
+    public void ConfigureFailurePanel()
+    {
+        var title = deathPanel.transform.Find("Title").GetComponent<TMP_Text>();
+        title.text = "LEVEL FAILED";
+        title.fontSize = 38;
+        title.rectTransform.anchoredPosition = new Vector2(0, 150);
+        title.rectTransform.sizeDelta = new Vector2(1050, 60);
+        deathReason.fontSize = 22;
+        deathReason.richText = true;
+        deathReason.alignment = TextAlignmentOptions.Center;
+        deathReason.textWrappingMode = TextWrappingModes.Normal;
+        deathReason.rectTransform.anchoredPosition = new Vector2(0, 20);
+        deathReason.rectTransform.sizeDelta = new Vector2(1000, 170);
+        var retry = deathPanel.transform.Find("Retry").GetComponent<RectTransform>();
+        retry.anchoredPosition = new Vector2(0, -135);
     }
     public void OpenPuzzle(Mission6_Grid_Level_Jizhijin level)
     {
@@ -164,7 +245,12 @@ public class Mission6_Campaign_Jizhijin : MonoBehaviour
         if (Phase == Mission6_Phase_Jizhijin.Failed || Phase == Mission6_Phase_Jizhijin.Finished) return;
         Phase = Mission6_Phase_Jizhijin.Failed; PuzzleOpen = false; photo.Close(); enterSecondButton.SetActive(false);
         foreach (var p in puzzles) p.gameObject.SetActive(false);
-        deathPanel.SetActive(true); deathReason.text = reason; SetPlayerControl(false); Time.timeScale = 0;
+        bagPanel.SetActive(false); photoHint.SetActive(false);
+        if (hudBackground != null) hudBackground.SetActive(false);
+        deathReason.text = reason;
+        deathReason.gameObject.SetActive(true);
+        deathPanel.transform.SetAsLastSibling();
+        deathPanel.SetActive(true); SetPlayerControl(false); Time.timeScale = 0;
     }
     public void Replay()
     {
@@ -175,8 +261,17 @@ public class Mission6_Campaign_Jizhijin : MonoBehaviour
     {
         int index = SceneManager.GetActiveScene().buildIndex + 1;
         string path = string.IsNullOrWhiteSpace(nextSceneName) ? (index < SceneManager.sceneCountInBuildSettings ? SceneUtility.GetScenePathByBuildIndex(index) : "") : nextSceneName.Trim();
+        LeaveMission(path);
+    }
+    public void ReturnToMenu() => LeaveMission(SceneUtility.GetScenePathByBuildIndex(0));
+    void LeaveMission(string path)
+    {
         if (string.IsNullOrEmpty(path) || !Application.CanStreamedLevelBeLoaded(path)) return;
-        restartAt = 0; night.RestoreDay(); Time.timeScale = 1; SceneManager.LoadScene(path);
+        restartAt = 0;
+        photo.Close();
+        night.RestoreDay();
+        Time.timeScale = 1;
+        SceneManager.LoadScene(path);
     }
     public void SetPlayerControl(bool enabled)
     {

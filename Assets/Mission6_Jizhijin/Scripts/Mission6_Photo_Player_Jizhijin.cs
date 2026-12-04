@@ -20,16 +20,25 @@ public class Mission6_Photo_Player_Jizhijin : MonoBehaviour
     bool CanUse() => level != null && level.campaign.Phase == Mission6_Phase_Jizhijin.Exploring && !level.campaign.PuzzleOpen && Time.timeScale > 0 && moving.enabled;
     void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.zKey.wasPressedThisFrame) TryUsePhoto();
+        if (GamePauseMenu.IsPaused) return;
+        if (Keyboard.current != null && Keyboard.current.zKey.wasPressedThisFrame)
+        {
+            if (IsVisible) Close();
+            else TryUsePhoto();
+        }
         if (!IsVisible) return;
-        if (!CanUse() || Time.unscaledTime >= expiresAt) { Close(); return; }
-        countdownText.text = "MAP PHOTO / " + Mathf.CeilToInt(expiresAt - Time.unscaledTime) + "s" + (level.stageNumber == 2 ? "   |   " + level.campaign.night.Status : "");
+        if (!CanUse() || Time.time >= expiresAt) { Close(); return; }
+        countdownText.text = "MAP PHOTO / " + Mathf.CeilToInt(expiresAt - Time.time) + "s   |   Z TO CLOSE" + (level.stageNumber == 2 ? "   |   " + level.campaign.night.Status : "");
     }
     public bool TryUsePhoto()
     {
         if (Used || !CanUse() || photoPanel == null) return false;
-        Used = true; expiresAt = Time.unscaledTime + Duration; photoPanel.SetActive(true); countdownText.text = "MAP PHOTO / 5s"; Refresh(); return true;
+        Used = true; expiresAt = Time.time + Duration; photoPanel.SetActive(true); countdownText.text = "MAP PHOTO / 5s"; Refresh(); return true;
     }
-    void Refresh() { if (statusText != null) statusText.text = Used ? "PHOTO USED / 0 LEFT" : "Z MAP PHOTO / ONCE THIS LEVEL / 5s"; }
+    public void Refresh()
+    {
+        if (statusText != null)
+            statusText.text = "WASD MOVE / SHIFT SPRINT\n" + (IsVisible ? "Z CLOSE MAP" : Used ? "Z MAP USED" : "Z MAP / ONCE / 5s");
+    }
     void OnDisable() { Close(); }
 }

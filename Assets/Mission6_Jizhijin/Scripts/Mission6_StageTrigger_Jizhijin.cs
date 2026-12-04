@@ -14,5 +14,10 @@ public class Mission6_StageTrigger_Jizhijin : MonoBehaviour
         else level.campaign.EnterSecondLevel();
     }
     void OnTriggerExit(Collider other) { if (other.CompareTag("Player") || other.transform.root.CompareTag("Player")) inside = false; }
-    void Update() { if (inside && action == 1 && Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame) level.campaign.OpenPuzzle(level); }
+    void Update()
+    {
+        if (GamePauseMenu.IsPaused) return;
+        if (inside && action == 1 && Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
+            level.campaign.OpenPuzzle(level);
+    }
 }

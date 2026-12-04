@@ -15,7 +15,7 @@ public class Mission6_NightCycle_Jizhijin : MonoBehaviour
     public float CycleTime { get; private set; }
     public bool IsNight { get; private set; }
     public float SecondsLeft => IsNight ? DaySeconds + NightSeconds - CycleTime : DaySeconds - CycleTime;
-    public string Status => IsNight ? "NIGHT ENDS IN " + Mathf.CeilToInt(SecondsLeft) + "s   /   ENEMIES x1.6" : "NIGHT IN " + Mathf.CeilToInt(SecondsLeft) + "s";
+    public string Status => IsNight ? "NIGHT ENDS IN " + Mathf.CeilToInt(SecondsLeft) + "s" : "NIGHT IN " + Mathf.CeilToInt(SecondsLeft) + "s";
     Color dayAmbient, dayBackground, dayFogColor;
     float dayIntensity, dayFogStart, dayFogEnd;
     bool dayFog;
@@ -31,6 +31,7 @@ public class Mission6_NightCycle_Jizhijin : MonoBehaviour
     public void ResetCycle() { CycleTime = 0; Apply(false); }
     void Update()
     {
+        if (GamePauseMenu.IsPaused) return;
         if (campaign.HazardsActive)
         {
             CycleTime = (CycleTime + Time.deltaTime) % (DaySeconds + NightSeconds);
