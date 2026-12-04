@@ -39,6 +39,7 @@ public class mission3Hotel_Manager_ShengChiehLee : MonoBehaviour
     public enum Page { None, Welcome, Map, Journal, Note, Checkout, Confirm, Result, Pause }
     Page page = Page.Welcome;
     Page journalReturnPage=Page.None;
+    Page mapReturnPage=Page.None;
     mission3Interact_Prop_ShengChiehLee focus;
     string noteText = "", notice = "";
     float noticeUntil, elapsed;
@@ -49,8 +50,10 @@ public class mission3Hotel_Manager_ShengChiehLee : MonoBehaviour
     Quaternion startRotation;
     mission3Rules_Manager_ShengChiehLee.Result result;
     GUIStyle title, body, small, button;
-    int Count => collected.Count(x => x);
+    int Count { get { int total=0;for(int i=0;i<collected.Length;i++)if(collected[i])total++;return total; } }
     public Page CurrentPage => page;
+    Page PreviousPage => page==Page.Journal?journalReturnPage:page==Page.Map?mapReturnPage:page==Page.Confirm?Page.Checkout:Page.None;
+    public string BackActionLabel => PreviousPage==Page.Pause?"BACK TO PAUSE":PreviousPage==Page.Checkout?"BACK TO LOST & FOUND":PreviousPage==Page.Welcome?"BACK TO INTRODUCTION":"BACK TO HOTEL";
     public int CollectedCount => Count;
     public mission3Rules_Manager_ShengChiehLee.Result Settlement => result;
     public bool NextLevelAvailable => !string.IsNullOrWhiteSpace(nextSceneName)&&Application.CanStreamedLevelBeLoaded(nextSceneName.Trim());
@@ -77,6 +80,7 @@ public class mission3Hotel_Manager_ShengChiehLee : MonoBehaviour
     {
         if((value==Page.Checkout||value==Page.Confirm)&&(!IsAtReturnDesk||ReturnsSubmitted)){Notify("Return belongings only at the Checkout / Lost & Found desk.");return;}
         if(value==Page.Result&&(!IsCompleted||!IsInsideLift)){Notify("Enter the lift to settle your score.");return;}
+        if(value==Page.Map&&page!=Page.Map)mapReturnPage=page==Page.Pause||page==Page.Welcome?page:Page.None;
         page = value; bool stop = value != Page.None;
         if (stop && !frozen) { wasMoving = movement.enabled; wasLooking = mouseLook.enabled || (lookResumeFrames>0&&wasLooking); lookResumeFrames=0; wasBobbing = headBob != null && headBob.enabled; movement.enabled = false; mouseLook.enabled = false; if(headBob != null) headBob.enabled = false; playerBody.linearVelocity = Vector3.zero; playerBody.isKinematic = true; frozen = true; }
         else if (!stop && frozen) { playerBody.isKinematic = false; movement.enabled = wasMoving; mouseLook.enabled = false; lookResumeFrames=3; if(headBob != null) headBob.enabled = wasBobbing; frozen = false; }
@@ -98,9 +102,9 @@ public class mission3Hotel_Manager_ShengChiehLee : MonoBehaviour
     {
         if(page==Page.Result||(nightPatrol!=null&&nightPatrol.IsRecovering))return;
         var k = Keyboard.current; if (k == null) return;
-        if (page == Page.Map && k.mKey.wasPressedThisFrame) { SetPage(Page.None); return; }
+        if (page == Page.Map && k.mKey.wasPressedThisFrame) { BackToHotel(); return; }
         if(k.tabKey.wasPressedThisFrame&&(page==Page.None||page==Page.Checkout||page==Page.Journal)) { if(page==Page.Journal)BackToHotel();else OpenJournal();return; }
-        if (k.escapeKey.wasPressedThisFrame) { SetPage(page == Page.None ? Page.Pause : Page.None); return; }
+        if (k.escapeKey.wasPressedThisFrame) { if(page==Page.None)SetPage(Page.Pause);else BackToHotel(); return; }
         if (page != Page.None) return;
         elapsed += Time.deltaTime;
         if (k.mKey.wasPressedThisFrame) { SetPage(Page.Map); return; }
@@ -145,8 +149,13 @@ public class mission3Hotel_Manager_ShengChiehLee : MonoBehaviour
         }
     }
     void Notify(string text) { notice = text; noticeUntil = Time.unscaledTime + 4; }
-    public void OpenJournal(){journalReturnPage=page==Page.Checkout?Page.Checkout:Page.None;SetPage(Page.Journal);}
-    public void BackToHotel(){SetPage(page==Page.Journal?journalReturnPage:Page.None);}
+    public void OpenJournal(){journalReturnPage=page==Page.Checkout||page==Page.Pause?page:Page.None;SetPage(Page.Journal);}
+    public void BackToHotel()
+    {
+        var destination=PreviousPage;
+        if(destination==Page.Checkout&&(!IsAtReturnDesk||ReturnsSubmitted))destination=Page.None;
+        SetPage(destination);
+    }
     public void ShowHint(string text) { notice=text; noticeUntil=Time.unscaledTime+8; }
     public string CheckoutRequirement => ReturnsSubmitted?"Belongings returned. Enter the lift to settle your score.":Count<3 ? "Find "+(3-Count)+" more belongings to unlock checkout. You can preview the owner choices now." :
         Enumerable.Range(0,6).Any(i=>collected[i]&&assignment[i]<0) ? "Choose an owner for "+Enumerable.Range(0,6).Count(i=>collected[i]&&assignment[i]<0)+" remaining belongings. TAB: guest journal." : "All collected belongings have an owner. Confirm the return here, then enter the lift to settle.";
